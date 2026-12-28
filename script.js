@@ -347,7 +347,7 @@ function renderDeletedTasks() {
             </div>
             ${task.description ? `<div class="task-desc">${formatDescription(task.description)}</div>` : ""}
             <div class="deleted-banner">
-                🗑️ <strong>Törölte:</strong> ${task.deleted_by} (${task.deleted_at})
+                🗑️ <strong>Törölte:</strong> ${task.deleted_by} (${formatShortDate(task.deleted_at, true)})
             </div>
         `;
         deletedListEl.appendChild(card);
