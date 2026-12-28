@@ -255,10 +255,15 @@ function isTaskExpired(deadlineStr) {
     return !isNaN(d.getTime()) && d < ma;
 }
 
-function formatShortDate(dateStr) {
+function formatShortDate(dateStr, includeTime = false) {
     const d = new Date(dateStr);
-    return !isNaN(d.getTime()) ? d.toLocaleDateString("hu-HU") : dateStr;
+    if (isNaN(d.getTime())) return dateStr;
+    if (includeTime) {
+        return d.toLocaleDateString("hu-HU") + " " + d.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+    }
+    return d.toLocaleDateString("hu-HU");
 }
+
 // Aktív / Lejárt feladatok kirajzolása
 function renderTasks() {
     let filtered = allTasks;
@@ -305,7 +310,7 @@ function renderTasks() {
             <div class="task-meta-grid">
                 <div>👤 Felelős: <strong>${task.assignee}</strong></div>
                 <div>✍️ Kitűzte: <strong>${task.creator}</strong></div>
-                <div>📅 Kitűzve: <strong>${task.created_at}</strong></div>
+                <div>📅 Kitűzve: <strong>${formatShortDate(task.created_at, true)}</strong></div>
                 <div>⏳ Határidő: <strong>${formatShortDate(task.deadline)}</strong></div>
             </div>
             ${task.description ? `<div class="task-desc">${formatDescription(task.description)}</div>` : ""}
@@ -337,7 +342,7 @@ function renderDeletedTasks() {
             <div class="task-meta-grid">
                 <div>👤 Felelős volt: <strong>${task.assignee}</strong></div>
                 <div>✍️ Kitűzte: <strong>${task.creator}</strong></div>
-                <div>📅 Kitűzve: <strong>${task.created_at}</strong></div>
+                <div>📅 Kitűzve: <strong>${formatShortDate(task.created_at, true)}</strong></div>
                 <div>⏳ Határidő: <strong>${formatShortDate(task.deadline)}</strong></div>
             </div>
             ${task.description ? `<div class="task-desc">${formatDescription(task.description)}</div>` : ""}
