@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASKLIXO | Csapat & Feladatkezelő</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TELEPÍTŐ BANNER -->
+<div id="pwa-banner" class="pwa-banner hidden">
+    <div class="pwa-content">
+        <div class="pwa-left">
+            <svg class="pwa-icon" viewBox="0 0 100 100" xmlns="http://w3.org">
+                <rect width="100" height="100" rx="22" fill="#0f172a"/>
+                <rect x="22" y="24" width="56" height="52" rx="10" fill="none" stroke="#818cf8" stroke-width="5"/>
+                <polyline points="34,50 45,61 67,39" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+                <h4>TASKLIXO App</h4>
+                <p>Telepítsd a gyors feladatkezeléshez!</p>
+            </div>
+        </div>
+        <div class="pwa-right">
+            <button id="pwa-install-btn" class="pwa-btn">Telepítés</button>
+            <button id="pwa-close-btn" class="pwa-close">✕</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- 1. BEJELENTKEZÉS / REGISZTRÁCIÓ -->
+    <div id="auth-screen" class="card auth-card">
+        <div class="brand-header">
+            <h1>✅ TASKLIXO</h1>
+            <p class="subtitle">Szervezeti Feladat- és Munkafolyamat-kezelő</p>
+        </div>
+
+        <h2 id="auth-title">Bejelentkezés</h2>
+        <form id="auth-form">
+            <input type="email" id="auth-email" placeholder="E-mail cím" required>
+            <input type="text" id="auth-name" class="hidden" placeholder="Neved (pl. Kiss Laci)">
+            <input type="text" id="auth-org" class="hidden" placeholder="Szervezet / Csapat neve (pl. Alfa Kft.)">
+            <select id="auth-role" class="hidden">
+                <option value="alap">👤 Alap felhasználó (Dolgozó)</option>
+                <option value="vezeto">👑 Vezető (Kód szükséges)</option>
+            </select>
+            <input type="text" id="auth-vip" class="hidden" placeholder="Vezetői kód (VIP)">
+            <input type="password" id="auth-password" placeholder="Jelszó" required>
+            <button type="submit" id="auth-submit-btn">Belépés</button>
+        </form>
+
+        <div id="auth-msg" class="status-msg hidden"></div>
+
+        <p class="toggle-text">
+            <span id="toggle-prompt">Nincs még fiókod?</span>
+            <strong id="toggle-auth-btn">Regisztráció</strong>
+        </p>
+    </div>
+
+    <!-- 2. FŐ ALKALMAZÁS -->
+    <div id="app-screen" class="hidden">
+        <header class="main-header">
+            <div>
+                <h1>✅ TASKLIXO</h1>
+                <div class="user-badges">
+                    <span class="org-pill" id="org-display"></span>
+                    <span class="user-pill" id="user-display"></span>
+                </div>
+            </div>
+            <button id="logout-btn" class="secondary-small-btn">Kilépés</button>
+        </header>
+
+        <!-- ÚJ FELADAT FELVÉTELE -->
+        <div class="card">
+            <h3 class="card-title">+ Új feladat kitűzése</h3>
+            <form id="task-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Kinek a feladata:</label>
+                        <select id="task-assignee" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Határidő:</label>
+                        <input type="date" id="task-deadline" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Feladat neve:</label>
+                        <input type="text" id="task-title" placeholder="pl. Heti riport elkészítése" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prioritás:</label>
+                        <select id="task-priority">
+                            <option value="normal">🔵 Normál</option>
+                            <option value="surgos">🔥 Sürgős</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Leírás vagy melléklet link (https://...):</label>
+                    <textarea id="task-desc" placeholder="Rövid leírás vagy Google Drive / dokumentum link..."></textarea>
+                </div>
+                <button type="submit" id="add-task-btn">Feladat rögzítése</button>
+            </form>
+        </div>
+
+        <div id="action-msg" class="status-msg hidden"></div>
+
+        <!-- FÜLEK: AKTÍV/LEJÁRT FELADATOK VS. TÖRÖLT FELADATOK -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="view-active">📋 Feladatok</button>
+            <button class="tab-btn" data-tab="view-deleted">🗑️ Törölt feladatok</button>
+        </div>
+
+        <!-- AKTÍV FELADATOK NÉZET -->
+        <div id="view-active">
+            <!-- VEZETŐI SZŰRŐ (Csak vezetőnek jelenik meg!) -->
+            <div id="leader-filter-box" class="filter-bar hidden">
+                <label for="person-filter">👤 Szűrés emberre:</label>
+                <select id="person-filter"></select>
+            </div>
+
+            <div id="tasks-list" class="cards-list">
+                <p class="muted-text">Feladatok betöltése...</p>
+            </div>
+        </div>
+
+        <!-- TÖRÖLT FELADATOK NÉZET -->
+        <div id="view-deleted" class="hidden">
+            <div id="deleted-list" class="cards-list">
+                <p class="muted-text">Törölt feladatok betöltése...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
